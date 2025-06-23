@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admins - SmartCRM</title>
+  <link rel="stylesheet" href="../css/reset.css">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/admin.css">
+
+</head>
+<body class="page">
+  <header class="topbar">
+    <h2>Adminlar boshqaruvi</h2>
+    <button id="btnLogout">Logout</button>
+  </header>
+
+  <main class="container">
+    <button id="btnAddAdmin" class="btn-primary">+ Yangi admin</button>
+    <table class="data-table" id="adminsTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Username</th>
+          <th>Role</th>
+          <th>Faolmi</th>
+          <th>Amallar</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </main>
+
+  <!-- Modal -->
+  <div class="modal hidden" id="adminModal">
+    <div class="modal-content">
+      <h3 id="modalTitle">Admin qo‘shish</h3>
+      <form id="adminForm">
+        <label>Foydalanuvchi nomi</label>
+        <input type="text" id="username" required>
+
+        <label>Parol</label>
+        <input type="password" id="password" required>
+
+        <div class="modal-actions">
+          <button type="submit" class="btn-primary">Saqlash</button>
+          <button type="button" id="btnCloseModal">Bekor qilish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../js/lib/jquery.min.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/admins.js"></script>
+</body>
+</html>

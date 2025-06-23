@@ -1,0 +1,117 @@
+/* ==========================================================================
+   Sidebar (Dashboard style) — copy this into teacher.css after main.css
+   ========================================================================== */
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 220px;
+  height: 100vh;
+  background: #2e3a46;
+  padding-top: 2rem;
+  overflow-y: auto;
+  transition: transform 0.3s ease;
+  z-index: 250;
+}
+
+/* Sidebar list reset */
+.sidebar ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sidebar li + li {
+  margin-top: 0.5rem;
+}
+
+/* Sidebar links */
+.sidebar a {
+  display: block;
+  padding: 0.75rem 1rem;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 500;
+  border-left: 4px solid transparent;
+  transition: background 0.2s, border-color 0.2s;
+}
+.sidebar a:hover,
+.sidebar a.active {
+  background: #3e4b59;
+  border-color: #3b82f6;
+}
+
+/* Hamburger toggle button (mobile) */
+.sidebar-toggle {
+  display: none;
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  background: none;
+  border: none;
+  font-size: 1.8rem;
+  color: #333;
+  z-index: 300;
+  cursor: pointer;
+}
+
+/* Dark mode adjustments */
+body.dark-mode .sidebar {
+  background: #1f2937;
+}
+body.dark-mode .sidebar a {
+  color: #cbd5e1;
+}
+body.dark-mode .sidebar a:hover,
+body.dark-mode .sidebar a.active {
+  background: #374151;
+}
+
+/* Responsive: hide sidebar under 993px */
+/* ---------- Sidebar default hidden on mobile ---------- */
+/* ——— Sidebar Responsive & Toggle ——— */
+
+/* Default: sidebar visible on desktop */
+@media (min-width: 993px) {
+  .sidebar {
+    transform: translateX(0) !important;
+  }
+  .sidebar-toggle {
+    display: none !important;
+  }
+  .main-content {
+    margin-left: 220px !important;
+  }
+}
+
+/* Mobile/Tablet: hide sidebar, show toggle button */
+@media (max-width: 992px) {
+  .sidebar {
+    transform: translateX(-100%); /* slide out of view */
+  }
+  .sidebar.open {
+    transform: translateX(0);     /* slide into view */
+  }
+  .sidebar-toggle {
+    display: block;               /* show hamburger */
+  }
+  .main-content {
+    margin-left: 0 !important;    /* full width */
+  }
+  .main-content.shifted {
+    margin-left: 220px !important;/* push right when sidebar open */
+  }
+}
+
+
+
+/* Ensure main content has left margin when sidebar is visible */
+.main-content {
+  margin-left: 220px;
+  transition: margin-left 0.3s ease;
+}
+
+/* For completeness, define hidden class for modals */
+.modal.hidden {
+  display: none !important;
+}

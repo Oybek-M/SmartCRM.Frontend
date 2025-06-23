@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Groups Management</title>
+  <link rel="stylesheet" href="../css/reset.css">
+  <link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+  <header>
+    <h2>Guruhlar</h2>
+    <button id="btnAddGroup">Yangi guruh qo'shish</button>
+    <button id="btnLogout">Chiqish</button>
+  </header>
+
+  <main>
+    <table id="groupsTable">
+      <thead>
+        <tr><th>Nomi</th><th>O'qituvchi</th><th>Amallar</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </main>
+
+  <!-- Modal -->
+  <div id="groupModal" class="modal hidden">
+    <div class="modal-content">
+      <h3 id="modalTitle">Guruh qo'shish</h3>
+      <label>Nomi</label>
+      <input id="groupName" type="text">
+      <label>O'qituvchi</label>
+      <select id="groupTeacher"></select>
+      <button id="saveGroup">Saqlash</button>
+      <button id="closeModal">Bekor qilish</button>
+    </div>
+  </div>
+
+  <!-- jQuery - v3.6.4 -->
+  <script src="../js/lib/jquery.min.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/groups.js"></script>
+</body>
+</html>
