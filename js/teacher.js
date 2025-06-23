@@ -22,11 +22,17 @@ $(function () {
     });
   }
 
-  $('#themeToggle').on('click', () => {
-    const isDark = !$('body').hasClass('dark-mode');
-    $('body').toggleClass('dark-mode', isDark);
-    $('#themeToggle').text(isDark ? '☀️' : '🌙');
-    localStorage.setItem('darkMode', isDark);
+  // Dark Mode
+  function applyDarkMode(on) {
+    $("body").toggleClass("dark-mode", on);
+    $("#themeToggle").text(on ? "☀️" : "🌙");
+  }
+  const darkStored = localStorage.getItem("darkMode") === "true";
+  applyDarkMode(darkStored);
+  $("#themeToggle").on("click", () => {
+    const now = !$("body").hasClass("dark-mode");
+    applyDarkMode(now);
+    localStorage.setItem("darkMode", now);
   });
 
   // Sidebar toggle on click
@@ -34,6 +40,18 @@ $(function () {
     $('.sidebar').toggleClass('open');
     $('.main-content').toggleClass('shifted');
     $('#sidebarToggle').toggleClass('lisghtColor');
+  });
+
+  // Logout with confirmation
+  $("#btnLogout").off("click").on("click", () => {
+    showModal(
+      "Haqiqatdan ham chiqmoqchimisiz?",
+      () => { // Yes
+        localStorage.removeItem("jwtToken");
+        window.location.href = "../index.html";
+      },
+      null // No-op
+    );
   });
 
   // Ensure correct state on window resize
@@ -60,9 +78,9 @@ $(function () {
               <td>${t.lastName}</td>
               <td>${t.phoneNumber}</td>
               <td>
-                <button class="view-btn">👁️</button>
-                <button class="edit-btn">✏️</button>
-                <button class="del-btn">🗑️</button>
+                <button class="actBtn view-btn">👁️</button>
+                <button class="actBtn edit-btn ">✏️</button>
+                <button class="actBtn del-btn">🗑️</button>
               </td>
             </tr>
           `);
