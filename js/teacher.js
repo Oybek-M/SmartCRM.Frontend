@@ -225,20 +225,30 @@ $(function () {
 
   // 15) Delete tugma
   $("#teachersTable").on("click", ".del-btn", function() {
-    const id = $(this).closest("tr").data("id");
-    showModal(
-      "Haqiqatdan ham o‘qituvchini o‘chirasizmi?",
-      () => {
-        $.ajax({
-          url: `${API_BASE}/teachers/${id}`,
-          method: "DELETE",
-          headers: { Authorization: `Bearer ${token}` },
-          success() { loadTeachers(); }
-        });
-      },
-      null
-    );
-  });
+  const id = $(this).closest("tr").data("id");
+  showModal(
+    "Haqiqatdan ham o‘qituvchini o‘chirasizmi?",
+    () => {
+      $.ajax({
+        url: `${API_BASE}/teachers/${id}`,
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+        success() {
+          loadTeachers();
+        },
+        error(xhr) {
+          // Backend'dan kelgan aniq xabarni oling
+          const errMsg = xhr.responseJSON?.Message 
+                       || xhr.responseJSON?.message 
+                       || "O‘chirishda noma’lum xatolik yuz berdi.";
+          // Foydalanuvchiga ko‘rsating
+          showModal(errMsg, null, null);
+        }
+      });
+    },
+    null
+  );
+});
 
   // 16) Boshida malumot yuklash va tayyorlash
   loadTeachers();
