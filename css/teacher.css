@@ -125,7 +125,8 @@ body.dark-mode .header h2 {
 }
 
 .toolbar button {
-  background-color: rgb(0, 255, 55);
+  background-color: #3b82f6;
+  color: #fff ;
   padding: .5rem 1rem;
   border: none;
   border-radius: 6px;
@@ -216,6 +217,10 @@ body.dark-mode .data-table tbody tr:hover {
   max-width: 360px;
   text-align: center;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+#teacherViewModal .modal-content p {
+  text-align: left;
 }
 
 .modal-content label,
@@ -337,6 +342,10 @@ body.dark-mode .modal-content input {
   border-color: #444;
 }
 
+.lightColor {
+  color: #f3f4f6;
+}
+
 /* — Desktop: always show sidebar — */
 @media (min-width: 993px) {
   .sidebar {
@@ -356,6 +365,7 @@ body.dark-mode .modal-content input {
 @media (max-width: 992px) {
   .sidebar {
     transform: translateX(-100%);
+    padding-top: 70px;
   }
 
   .sidebar.open {

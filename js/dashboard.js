@@ -34,7 +34,7 @@ $(function () {
   // Sidebar toggle
   $("#sidebarToggle").on("click", () => {
     $(".sidebar").toggleClass("open");
-    $("#sidebarToggle").toggleClass("lisghtColor");
+    $("#sidebarToggle").toggleClass("lightColor");
     $(".main-content").toggleClass("shifted");
   });
 
@@ -55,7 +55,7 @@ $(function () {
   // Logout with confirmation
   $("#btnLogout").off("click").on("click", () => {
     showModal(
-      "Haqiqatdan ham chiqmoqchimisiz?",
+      "Chiqishni tasdiqlaysizmi?",
       () => { // Yes
         localStorage.removeItem("jwtToken");
         window.location.href = "../index.html";
