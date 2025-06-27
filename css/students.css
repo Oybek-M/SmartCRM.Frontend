@@ -271,7 +271,7 @@ body.dark-mode .modal-content {
 .modal-content select,
 .modal-content p {
   width: 90%;
-  margin-bottom: 1rem;
+  margin-bottom: rta;
   text-align: center;
 }
 #studentViewModal .modal-content p {

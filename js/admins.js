@@ -1,109 +1,197 @@
 // js/admins.js
 $(function () {
-  const $tableBody = $('#adminsTable tbody');
-  const $modal = $('#adminModal');
-  const $form = $('#adminForm');
-  let editingId = null;
+  const API_BASE = "http://109.199.108.248:6001/api";
+  const token = localStorage.getItem("jwtToken");
+  if (!token) return window.location.href = "../index.html";
 
-  // Adminlar ro‘yxatini yuklash
+  /* ——— HELPERS ——— */
+  function parseJwt(t) {
+    try { return JSON.parse(atob(t.split(".")[1])); }
+    catch { return {}; }
+  }
+  function showConfirm(msg, onYes, onNo) {
+    $("#modalMessage").text(msg);
+    $("#globalModal").removeClass("hidden");
+    $("#modalConfirm").off("click").on("click", () => {
+      $("#globalModal").addClass("hidden");
+      onYes && onYes();
+    });
+    $("#modalCancel").off("click").on("click", () => {
+      $("#globalModal").addClass("hidden");
+      onNo && onNo();
+    });
+  }
+  function applyDark(on) {
+    $("body").toggleClass("dark-mode", on);
+    $("#themeToggle").text(on ? "☀️" : "🌙");
+  }
+  function initSidebar() {
+    $("#sidebarToggle").on("click", () => {
+      $(".sidebar").toggleClass("open");
+      $(".main-content").toggleClass("shifted");
+      $("#sidebarToggle").toggleClass("lightColor");
+    });
+    $(window).on("resize", () => {
+      if (window.innerWidth >= 993) {
+        $(".sidebar, .main-content").removeClass("open shifted");
+        $("#sidebarToggle").removeClass("lightColor");
+      }
+    });
+  }
+
+  /* ——— UI INIT ——— */
+  const me = parseJwt(token);
+  $("#userName").text(me.username || "User");
+  const darkStored = localStorage.getItem("darkMode") === "true";
+  applyDark(darkStored);
+  $("#themeToggle").on("click", () => {
+    const now = !$("body").hasClass("dark-mode");
+    applyDark(now);
+    localStorage.setItem("darkMode", now);
+  });
+  $("#btnLogout").off("click").on("click", () => {
+    showConfirm("Chiqishni tasdiqlaysizmi?",
+      () => { localStorage.removeItem("jwtToken"); window.location.href = "../index.html"; },
+      null
+    );
+  });
+  initSidebar();
+
+  /* ——— STATE ——— */
+  let admins = [], editId = null;
+
+  /* ——— LOAD ADMINS ——— */
   function loadAdmins() {
-    $.get(`${API_BASE}/users`, function (data) {
-      $tableBody.empty();
-      data.forEach((user, i) => {
-        if (user.role === 'SuperAdmin') return; // SuperAdmin ko‘rsatilmasin
-        $tableBody.append(`
-          <tr>
-            <td>${i + 1}</td>
-            <td>${user.username}</td>
-            <td>${user.role}</td>
-            <td>${user.isActive ? '✅' : '❌'}</td>
-            <td>
-              <button class="btn-edit" data-id="${user.id}">✏️</button>
-              <button class="btn-delete" data-id="${user.id}">🗑️</button>
-            </td>
-          </tr>
-        `);
+    $.ajax({
+      url: `${API_BASE}/users/admins`,
+      method: "GET",
+      headers: { Authorization: `Bearer ${token}` },
+      success(data) {
+        const arr = Array.isArray(data.$values) ? data.$values : [];
+        admins = arr.map(a => ({
+          id: a.id,
+          username: a.username,
+          isActive: a.isActive
+        }));
+        renderTable(admins);
+      },
+      error() {
+        showConfirm("Adminlar ro‘yxatini olishda xatolik.", null, null);
+      }
+    });
+  }
+  function renderTable(list) {
+    const $b = $("#adminsTable tbody").empty();
+    list.forEach(a => {
+      $b.append(`
+        <tr data-id="${a.id}">
+          <td>${a.username}</td>
+          <td>${a.isActive ? 'Faol' : 'Faol emas'}</td>
+          <td>
+            <button class="actBtn edit-btn">✏️</button>
+            <button class="actBtn del-btn">🗑️</button>
+          </td>
+        </tr>`);
+    });
+  }
+
+  /* ——— SEARCH ——— */
+  $("#adminSearch").on("input", function () {
+    const q = $(this).val().toLowerCase().trim();
+    renderTable(admins.filter(a => a.username.toLowerCase().includes(q)));
+  });
+
+  /* ——— CREATE ADMIN ——— */
+  $("#btnAddAdmin").on("click", () => {
+    editId = null;
+    $("#adminForm")[0].reset();
+    $("#adminFormTitle").text("Yangi admin");
+    $("#adminFormModal").removeClass("hidden");
+  });
+  $("#adminFormCancel").on("click", () =>
+    $("#adminFormModal").addClass("hidden")
+  );
+  $("#adminForm").on("submit", function (e) {
+    e.preventDefault();
+    const payload = {
+      username: $("#adminUsername").val(),
+      password: $("#adminPassword").val()
+    };
+    $("#adminFormModal").addClass("hidden");
+    showConfirm("Yangi admin saqlansinmi?", () => {
+      $.ajax({
+        url: `${API_BASE}/auth/register/admin`,
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        contentType: "application/json",
+        data: JSON.stringify(payload),
+        success() { loadAdmins(); },
+        error(xhr) {
+          const msg = xhr.responseJSON?.Message || "Xatolik yuz berdi";
+          showConfirm(msg, () => $("#adminFormModal").removeClass("hidden"), null);
+        }
       });
-    });
-  }
-
-  // Modal ochish
-  function openModal(isEdit = false, data = {}) {
-    $('#modalTitle').text(isEdit ? 'Adminni tahrirlash' : 'Admin qo‘shish');
-    $('#username').val(data.username || '');
-    $('#password').val('');
-    $('#role').val(data.role || 'Admin');
-    $('#isActive').prop('checked', data.isActive ?? true);
-    $modal.removeClass('hidden');
-  }
-
-  // Modal yopish
-  $('#btnCloseModal').on('click', () => {
-    $modal.addClass('hidden');
-    editingId = null;
-    $form[0].reset();
+    }, null);
   });
 
-  // Qo‘shish tugmasi
-  $('#btnAddAdmin').on('click', () => {
-    editingId = null;
-    openModal(false);
-  });
-
-  // Tahrirlash tugmasi
-  $tableBody.on('click', '.btn-edit', function () {
-    const id = $(this).data('id');
-    $.get(`${API_BASE}/users/${id}`, function (user) {
-      editingId = id;
-      openModal(true, user);
+  /* ——— EDIT ADMIN ——— */
+  $("#adminsTable").on("click", ".edit-btn", function () {
+    editId = $(this).closest("tr").data("id");
+    $("#editAdminForm")[0].reset();
+    $("#adminFormTitle").text("Adminni tahrirlash");
+    $.ajax({
+      url: `${API_BASE}/users/${editId}`,
+      method: "GET",
+      headers: { Authorization: `Bearer ${token}` },
+      success(admin) {
+        $("#editUsername").val(admin.username);
+        $("#editAdminModal").removeClass("hidden");
+      },
+      error() {
+        showConfirm("Admin ma'lumotini yuklashda xatolik.", null, null);
+      }
     });
   });
+  $("#editAdminCancel").on("click", () =>
+    $("#editAdminModal").addClass("hidden")
+  );
+  $("#editAdminForm").on("submit", function (e) {
+    e.preventDefault();
+    const payload = { username: $("#editUsername").val() };
+    $("#editAdminModal").addClass("hidden");
+    showConfirm("O‘zgartirishlarni saqlaysizmi?", () => {
+      $.ajax({
+        url: `${API_BASE}/users/${editId}`,
+        method: "PUT",
+        headers: { Authorization: `Bearer ${token}` },
+        contentType: "application/json",
+        data: JSON.stringify(payload),
+        success() { loadAdmins(); },
+        error(xhr) {
+          const msg = xhr.responseJSON?.Message || "Xatolik yuz berdi";
+          showConfirm(msg, () => $("#editAdminModal").removeClass("hidden"), null);
+        }
+      });
+    }, () => $("#editAdminModal").removeClass("hidden"));
+  });
 
-  // O‘chirish tugmasi
-  $tableBody.on('click', '.btn-delete', function () {
-    const id = $(this).data('id');
-    if (confirm('Ushbu adminni o‘chirishga ishonchingiz komilmi?')) {
+  /* ——— DELETE ADMIN ——— */
+  $("#adminsTable").on("click", ".del-btn", function () {
+    const id = $(this).closest("tr").data("id");
+    showConfirm("Adminni o‘chirasizmi?", () => {
       $.ajax({
         url: `${API_BASE}/users/${id}`,
-        method: 'DELETE',
-        success: loadAdmins
-      });
-    }
-  });
-
-  // Saqlash (Qo‘shish yoki Tahrirlash)
-  $form.on('submit', function (e) {
-    e.preventDefault();
-    const data = {
-      username: $('#username').val(),
-      passwordHash: $('#password').val(),
-      role: $('#role').val(),
-      isActive: $('#isActive').is(':checked')
-    };
-
-    if (editingId) {
-      $.ajax({
-        url: `${API_BASE}/auth/register/admin/${editingId}`,
-        method: 'PUT',
-        data: JSON.stringify(data),
-        success: () => {
-          $modal.addClass('hidden');
-          loadAdmins();
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+        success() { loadAdmins(); },
+        error(xhr) {
+          const msg = xhr.responseJSON?.Message || "Xatolik yuz berdi";
+          showConfirm(msg, null, null);
         }
       });
-    } else {
-      $.ajax({
-        url: `${API_BASE}/users`,
-        method: 'POST',
-        data: JSON.stringify(data),
-        success: () => {
-          $modal.addClass('hidden');
-          loadAdmins();
-        }
-      });
-    }
+    }, null);
   });
 
-  // Boshlang‘ich yuklash
+  /* ——— INITIAL LOAD ——— */
   loadAdmins();
 });

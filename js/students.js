@@ -45,17 +45,17 @@ $(function () {
         });
     }
 
-    /* ——— Dereference $ref yozuvlar ——— */
-    function derefArray(values) {
-        const raw = values || [];
-        const idMap = {};
-        raw.forEach(item => {
-            if (item.$id && item.id) idMap[item.$id] = item;
-        });
-        return raw
-            .map(item => item.$ref ? idMap[item.$ref] : item)
-            .filter(item => item && item.id);
-    }
+    // /* ——— Dereference $ref yozuvlar ——— */
+    // function derefArray(values) {
+    //     const raw = values || [];
+    //     const idMap = {};
+    //     raw.forEach(item => {
+    //         if (item.$id && item.id) idMap[item.$id] = item;
+    //     });
+    //     return raw
+    //         .map(item => item.$ref ? idMap[item.$ref] : item)
+    //         .filter(item => item && item.id);
+    // }
 
     /* ——— Normalize har bir student va nested students ——— */
     // Dereference qilib, birinchi va ichki studentlarni alohida yig‘uvchi
@@ -125,17 +125,29 @@ $(function () {
     });
 
     // Admin link faqat SuperAdmin uchun
+    let isSuper = false;
     $.ajax({
-        url: `${API_BASE}/user/GetUserRole`,
+        url: `${API_BASE}/users/role`,
         method: "GET",
         headers: { Authorization: `Bearer ${token}` },
         success(res) {
-            const role = res.role ?? res;
-            const isSuper = String(role) === "1";
+            // endpoint qaytaradi { role: "SuperAdministrator" }
+            const role = res?.role || res;
+            isSuper = String(role).toLowerCase() === "superadministrator";
+
+            // Adminlar kartasi va sidebar link
+            $("#adminsCard").toggle(isSuper);
             $('.sidebar a[href="./admins.html"]').closest("li").toggle(isSuper);
+
+            // Endi statistika chaqiramiz
+            fetchStats();
         },
         error() {
+            // Agar role olishda xato bo‘lsa, admin qismini yashiramiz
+            isSuper = false;
+            $("#adminsCard").hide();
             $('.sidebar a[href="./admins.html"]').closest("li").hide();
+            fetchStats();
         }
     });
 
@@ -159,9 +171,6 @@ $(function () {
 
     /* ——— Studentlarni yuklash ——— */
     function loadStudents() {
-        // const url = filterStatus
-        //     ? `${API_BASE}/students/filter-by-payment-status?status=${filterStatus}`
-        //     : `${API_BASE}/students`;
         const url = `${API_BASE}/students`;
 
         $.get(url, d => {

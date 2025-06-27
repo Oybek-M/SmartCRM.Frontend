@@ -1,7 +1,7 @@
 // js/teacher.js
 $(function () {
   const API_BASE = window.API_BASE || "http://109.199.108.248:6001/api";
-  const token    = localStorage.getItem("jwtToken");
+  const token = localStorage.getItem("jwtToken");
   if (!token) return window.location.href = "./index.html";
 
   // 1) JWT'dan foydalanuvchi nomini olish
@@ -65,24 +65,36 @@ $(function () {
   });
 
   // 6) Adminlar linkini yashirish/ko‘rsatish
+  let isSuper = false;
   $.ajax({
-    url: `${API_BASE}/user/GetUserRole`,
+    url: `${API_BASE}/users/role`,
     method: "GET",
     headers: { Authorization: `Bearer ${token}` },
     success(res) {
-      const role = (typeof res === "object" && res.role) ? res.role : res;
-      const isSuper = String(role).toLowerCase() === "superadmin" || String(role) === "1";
+      // endpoint qaytaradi { role: "SuperAdministrator" }
+      const role = res?.role || res;
+      isSuper = String(role).toLowerCase() === "superadministrator";
+
+      // Adminlar kartasi va sidebar link
+      $("#adminsCard").toggle(isSuper);
       $('.sidebar a[href="./admins.html"]').closest("li").toggle(isSuper);
+
+      // Endi statistika chaqiramiz
+      fetchStats();
     },
     error() {
+      // Agar role olishda xato bo‘lsa, admin qismini yashiramiz
+      isSuper = false;
+      $("#adminsCard").hide();
       $('.sidebar a[href="./admins.html"]').closest("li").hide();
+      fetchStats();
     }
   });
 
   // 7) Data + filter/sort holatlari
   let teachersData = [];             // serverdan kelgan barcha ma'lumot
   let currentSearch = "";            // qidiruv matni
-  let currentSort   = { field: null, dir: 1 };  // saralash holati
+  let currentSort = { field: null, dir: 1 };  // saralash holati
 
   // 8) Jadvalni qayta chizish
   function renderTable() {
@@ -104,7 +116,7 @@ $(function () {
         let av = a[currentSort.field], bv = b[currentSort.field];
         if (typeof av === "string") { av = av.toLowerCase(); bv = bv.toLowerCase(); }
         if (av < bv) return -1 * currentSort.dir;
-        if (av > bv) return  1 * currentSort.dir;
+        if (av > bv) return 1 * currentSort.dir;
         return 0;
       });
     }
@@ -136,19 +148,19 @@ $(function () {
   }
 
   // 10) Qidiruv input
-  $("#teacherSearch").on("input", function() {
+  $("#teacherSearch").on("input", function () {
     currentSearch = $(this).val().trim();
     renderTable();
   });
 
   // 11) Sarlavha ustiga bosish orqali saralash
-  $("#teachersTable thead th[data-sort]").on("click", function() {
+  $("#teachersTable thead th[data-sort]").on("click", function () {
     const field = $(this).data("sort");
     if (currentSort.field === field) {
       currentSort.dir *= -1;
     } else {
       currentSort.field = field;
-      currentSort.dir   = 1;
+      currentSort.dir = 1;
     }
     // belgini yangilash
     $("#teachersTable thead th").removeClass("asc desc");
@@ -172,10 +184,10 @@ $(function () {
 
     const payload = {
       firstName: $("#tfFirstName").val(),
-      lastName:  $("#tfLastName").val(),
+      lastName: $("#tfLastName").val(),
       phoneNumber: $("#tfPhoneNumber").val()
     };
-    const url    = editId ? `${API_BASE}/teachers/${editId}` : `${API_BASE}/teachers`;
+    const url = editId ? `${API_BASE}/teachers/${editId}` : `${API_BASE}/teachers`;
     const method = editId ? "PUT" : "POST";
 
     showModal(
@@ -199,7 +211,7 @@ $(function () {
   });
 
   // 13) View modal
-  $("#teachersTable").on("click", ".view-btn", function() {
+  $("#teachersTable").on("click", ".view-btn", function () {
     const id = $(this).closest("tr").data("id");
     $.get(`${API_BASE}/teachers/${id}`, t => {
       $("#viewName").text(`${t.firstName} ${t.lastName}`);
@@ -212,7 +224,7 @@ $(function () {
   $("#teacherViewClose").click(() => $("#teacherViewModal").addClass("hidden"));
 
   // 14) Edit tugma
-  $("#teachersTable").on("click", ".edit-btn", function() {
+  $("#teachersTable").on("click", ".edit-btn", function () {
     editId = $(this).closest("tr").data("id");
     $("#teacherFormModal").removeClass("hidden");
     $.get(`${API_BASE}/teachers/${editId}`, t => {
@@ -224,31 +236,31 @@ $(function () {
   });
 
   // 15) Delete tugma
-  $("#teachersTable").on("click", ".del-btn", function() {
-  const id = $(this).closest("tr").data("id");
-  showModal(
-    "Haqiqatdan ham o‘qituvchini o‘chirasizmi?",
-    () => {
-      $.ajax({
-        url: `${API_BASE}/teachers/${id}`,
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
-        success() {
-          loadTeachers();
-        },
-        error(xhr) {
-          // Backend'dan kelgan aniq xabarni oling
-          const errMsg = xhr.responseJSON?.Message 
-                       || xhr.responseJSON?.message 
-                       || "O‘chirishda noma’lum xatolik yuz berdi.";
-          // Foydalanuvchiga ko‘rsating
-          showModal(errMsg, null, null);
-        }
-      });
-    },
-    null
-  );
-});
+  $("#teachersTable").on("click", ".del-btn", function () {
+    const id = $(this).closest("tr").data("id");
+    showModal(
+      "Haqiqatdan ham o‘qituvchini o‘chirasizmi?",
+      () => {
+        $.ajax({
+          url: `${API_BASE}/teachers/${id}`,
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}` },
+          success() {
+            loadTeachers();
+          },
+          error(xhr) {
+            // Backend'dan kelgan aniq xabarni oling
+            const errMsg = xhr.responseJSON?.Message
+              || xhr.responseJSON?.message
+              || "O‘chirishda noma’lum xatolik yuz berdi.";
+            // Foydalanuvchiga ko‘rsating
+            showModal(errMsg, null, null);
+          }
+        });
+      },
+      null
+    );
+  });
 
   // 16) Boshida malumot yuklash va tayyorlash
   loadTeachers();

@@ -61,15 +61,30 @@ $(function () {
   });
 
   // Admin link only for superadmin
+  let isSuper = false;
   $.ajax({
-    url: `${API_BASE}/user/GetUserRole`, method: "GET",
+    url: `${API_BASE}/users/role`,
+    method: "GET",
     headers: { Authorization: `Bearer ${token}` },
     success(res) {
-      const role = typeof res === "object" && res.role ? res.role : res;
-      const isSuper = String(role).toLowerCase() === "superadmin" || String(role) === "1";
+      // endpoint qaytaradi { role: "SuperAdministrator" }
+      const role = res?.role || res;
+      isSuper = String(role).toLowerCase() === "superadministrator";
+
+      // Adminlar kartasi va sidebar link
+      $("#adminsCard").toggle(isSuper);
       $('.sidebar a[href="./admins.html"]').closest("li").toggle(isSuper);
+
+      // Endi statistika chaqiramiz
+      fetchStats();
     },
-    error() { $('.sidebar a[href="./admins.html"]').closest("li").hide(); }
+    error() {
+      // Agar role olishda xato bo‘lsa, admin qismini yashiramiz
+      isSuper = false;
+      $("#adminsCard").hide();
+      $('.sidebar a[href="./admins.html"]').closest("li").hide();
+      fetchStats();
+    }
   });
 
   // Data & sort state

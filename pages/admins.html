@@ -1,57 +1,116 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admins - SmartCRM</title>
-  <link rel="stylesheet" href="../css/reset.css">
-  <link rel="stylesheet" href="../css/main.css">
-  <link rel="stylesheet" href="../css/admin.css">
-
-</head>
-<body class="page">
-  <header class="topbar">
-    <h2>Adminlar boshqaruvi</h2>
-    <button id="btnLogout">Logout</button>
-  </header>
-
-  <main class="container">
-    <button id="btnAddAdmin" class="btn-primary">+ Yangi admin</button>
-    <table class="data-table" id="adminsTable">
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Username</th>
-          <th>Role</th>
-          <th>Faolmi</th>
-          <th>Amallar</th>
-        </tr>
-      </thead>
-      <tbody></tbody>
-    </table>
-  </main>
-
-  <!-- Modal -->
-  <div class="modal hidden" id="adminModal">
-    <div class="modal-content">
-      <h3 id="modalTitle">Admin qo‘shish</h3>
-      <form id="adminForm">
-        <label>Foydalanuvchi nomi</label>
-        <input type="text" id="username" required>
-
-        <label>Parol</label>
-        <input type="password" id="password" required>
-
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Adminlar – SmartCRM</title>
+    <link rel="stylesheet" href="../css/reset.css" />
+    <link rel="stylesheet" href="../css/main.css" />
+    <link rel="stylesheet" href="../css/admins.css" />
+  </head>
+  <body>
+    <!-- Global Confirm/Error Modal -->
+    <div id="globalModal" class="modal hidden">
+      <div class="modal-content">
+        <p id="modalMessage"></p>
         <div class="modal-actions">
-          <button type="submit" class="btn-primary">Saqlash</button>
-          <button type="button" id="btnCloseModal">Bekor qilish</button>
+          <button id="modalConfirm" class="btn-primary">Ha</button>
+          <button id="modalCancel">Bekor</button>
         </div>
-      </form>
+      </div>
     </div>
-  </div>
 
-  <script src="../js/lib/jquery.min.js"></script>
-  <script src="../js/main.js"></script>
-  <script src="../js/admins.js"></script>
-</body>
+    <!-- Create Admin Modal (unchanged) -->
+    <div id="adminFormModal" class="modal hidden">
+      <div class="modal-content">
+        <h3 id="adminFormTitle">Yangi admin</h3>
+        <form id="adminForm">
+          <label for="adminUsername">Foydalanuvchi nomi</label>
+          <input
+            id="adminUsername"
+            type="text"
+            required
+            minlength="4"
+            title="Kamida 4 ta belgidan iborat foydalanuvchi nomini kiriting"
+          />
+          <label for="adminPassword">Parol</label>
+          <input
+            id="adminPassword"
+            type="password"
+            required
+            minlength="6"
+            title="Kamida 6 ta belgidan iborat parol kiriting"
+          />
+          <div class="modal-actions">
+            <button type="submit" class="btn-primary">Saqlash</button>
+            <button type="button" id="adminFormCancel">Bekor</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Edit Admin Modal -->
+    <div id="editAdminModal" class="modal hidden">
+      <div class="modal-content">
+        <h3 id="adminFormTitle">Adminni tahrirlash</h3>
+        <form id="editAdminForm">
+          <label for="editUsername">Foydalanuvchi nomi</label>
+          <input
+            id="editUsername"
+            type="text"
+            required
+            minlength="4"
+            title="Kamida 4 ta belgidan iborat foydalanuvchi nomini kiriting"
+          />
+          <div class="modal-actions">
+            <button type="submit" class="btn-primary">Saqlash</button>
+            <button type="button" id="editAdminCancel">Bekor</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Dark Mode & Sidebar Toggle -->
+    <button id="themeToggle" class="theme-toggle">🌙</button>
+    <button id="sidebarToggle" class="sidebar-toggle">☰</button>
+
+    <div class="sidebar">
+      <ul>
+        <li><a href="./dashboard.html">Dashboard</a></li>
+        <li><a href="./admins.html" class="active">Adminlar</a></li>
+        <li><a href="./teachers.html">O'qituvchilar</a></li>
+        <li><a href="./students.html">O'quvchilar</a></li>
+        <li><a href="./groups.html">Guruhlar</a></li>
+        <li><a href="./payments.html">To'lovlar</a></li>
+      </ul>
+    </div>
+
+    <div class="main-content">
+      <header class="header">
+        <h2>Adminlar boshqaruvi</h2>
+        <button id="btnLogout" class="btn-logout">Chiqish</button>
+      </header>
+
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <button id="btnAddAdmin" class="btn btn-primary">+ Yangi admin</button>
+        <input type="text" id="adminSearch" placeholder="Qidiruv (nomi)" />
+      </div>
+
+      <table class="data-table" id="adminsTable">
+        <thead>
+          <tr>
+            <th data-sort="username">Foydalanuvchi nomi</th>
+            <th data-sort="isActive">Holat</th>
+            <th>Amallar</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <script src="../js/lib/jquery.min.js"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/admins.js"></script>
+  </body>
 </html>
