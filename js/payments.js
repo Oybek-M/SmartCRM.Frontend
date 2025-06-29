@@ -291,12 +291,15 @@ $(function () {
                 xhrFields: { responseType: "blob" },  // fayl yoki xato JSON blobda keladi
 
                 success(blobData, statusText, xhr) {
-                    // — Fayl nomini headerdan ajratib olamiz
-                    let filename = "check.pdf";
-                    const disp = xhr.getResponseHeader("Content-Disposition") || "";
-                    if (disp.includes("filename=")) {
-                        filename = disp.split("filename=")[1].split(";")[0].replace(/["']/g, "");
-                    }
+                    let studentFirstName = "";
+                    let studentLastName = "";
+                    $.get(`${API_BASE}/students/${payload.studentId}`, s => {
+                        studentFirstName = s.firstName;
+                        studentLastName = s.lastName;
+                    });
+                    
+                    let d = new Date();
+                    let filename = `chek_${studentFirstName}_${studentLastName}_${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.pdf`;
 
                     // — Blob’dan URL va virtual <a> yaratib yuklaymiz
                     const fileURL = URL.createObjectURL(new Blob([blobData], { type: "application/pdf" }));
