@@ -205,9 +205,7 @@ $(function () {
 				: (typeof paidBody.count === "number" ? paidBody.count : 0);
 
 			const unpaidCount = totalS - paidCount;
-			const unpaidPercent = totalS ? Math.round(unpaidCount / totalS * 100) : 0;
 			$("#unpaidCount").text(unpaidCount);
-			$("#unpaidPercent").text(unpaidPercent);
 
 			$(".stats-grid").hide();
 			$("#unpaidSection").removeClass("hidden");

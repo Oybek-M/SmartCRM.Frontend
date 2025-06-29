@@ -206,7 +206,6 @@ $(function () {
   });
 
   // 6) View group
-  // View group
   $("#groupsTable").on("click", ".view-btn", function () {
     const id = $(this).closest("tr").data("id");
     const g = groupsData.find(x => x.id === id);
@@ -222,6 +221,10 @@ $(function () {
       $("#viewGTeacher").text("–");
     }
 
+    // **Yangi qo'shildi**: o'quvchilar soni
+    const count = Array.isArray(g.students) ? g.students.length : 0;
+    $("#viewGCount").text(count);
+
     // O‘quvchilar ro‘yxati: ism (telefon)
     const $ul = $("#viewGStudents").empty();
     g.students.forEach(s => {
@@ -230,6 +233,7 @@ $(function () {
 
     $("#groupViewModal").removeClass("hidden");
   });
+
   $("#groupViewClose").click(() => $("#groupViewModal").addClass("hidden"));
 
 

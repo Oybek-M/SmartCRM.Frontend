@@ -90,12 +90,23 @@
     <!-- Main Content -->
     <div class="main-content">
       <header class="header">
-        <h2>To‘lovlar boshqaruvi</h2>
+        <h2>To'lovlar boshqaruvi</h2>
         <button id="btnLogout" class="btn-logout">Chiqish</button>
       </header>
 
       <div class="toolbar">
+        <!-- Yangi to‘lov -->
         <button id="btnAddPayment" class="btn-primary">+ Yangi to‘lov</button>
+        <!-- Kunlik hisobot (admin) -->
+        <button id="btnDownloadDaily" class="btn-primary">
+          📊 Kunlik hisobot (.xlsx)
+        </button>
+        <!-- To‘liq hisobot (superadmin) -->
+        <button id="btnDownloadAll" class="btn-primary">
+          📊 To'liq hisobot (.xlsx)
+        </button>
+
+        <!-- Filter va qidiruv -->
         <select id="filterType">
           <option value="">Hammasi</option>
           <option value="1">Naqd</option>

@@ -107,6 +107,7 @@ $(function () {
         $(window).resize(() => {
             if (window.innerWidth >= 993) {
                 $(".sidebar,.main-content").removeClass("open shifted");
+                $("#sidebarToggle").removeClass("lightColor");
             }
         });
     }
@@ -127,6 +128,7 @@ $(function () {
             window.location.href = "../index.html";
         }, null);
     });
+
     let isSuper = false;
     $.ajax({
         url: `${API_BASE}/users/role`,
@@ -141,15 +143,21 @@ $(function () {
             $("#adminsCard").toggle(isSuper);
             $('.sidebar a[href="./admins.html"]').closest("li").toggle(isSuper);
 
-            // Endi statistika chaqiramiz
-            fetchStats();
+            console.log(`User role: ${role}, isSuper: ${isSuper}`);
+
+            // Oddiy Admin uchun “Kunlik hisobot”ni ko‘rsat
+            $("#btnDownloadDaily").toggle(isSuper == false);
+            // SuperAdmin uchun “To‘liq hisobot”ni ko‘rsat
+            $("#btnDownloadAll").toggle(isSuper == true);
+
         },
         error() {
             // Agar role olishda xato bo‘lsa, admin qismini yashiramiz
             isSuper = false;
+            $("#btnDownloadAll").toggle(isSuper == true);
+
             $("#adminsCard").hide();
             $('.sidebar a[href="./admins.html"]').closest("li").hide();
-            fetchStats();
         }
     });
     initSidebar();
@@ -371,6 +379,64 @@ $(function () {
                 url: `${API_BASE}/payments/${id}`, method: "DELETE",
                 headers: { Authorization: `Bearer ${token}` },
                 success() { loadPayments(); }
+            });
+        }, null);
+    });
+
+    // — Kunlik hisobot (admin) —
+    $("#btnDownloadDaily").on("click", () => {
+        const now = new Date().toISOString();
+        showModal("Kunlik hisobot yuklansinmi?", () => {
+            $.ajax({
+                url: `${API_BASE}/payments/download-daily-report`,
+                method: "POST",
+                headers: { Authorization: `Bearer ${token}` },
+                contentType: "application/json",
+                data: JSON.stringify({ date: now }),
+                xhrFields: { responseType: "blob" },
+                success(blob) {
+                    const d = new Date();
+                    const fname = `daily_payments_${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.xlsx`;
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url; a.download = fname;
+                    document.body.appendChild(a); a.click(); a.remove();
+                    URL.revokeObjectURL(url);
+                },
+                error() {
+                    showModal("Kunlik hisobotni yuklashda xatolik.", null, null);
+                }
+            });
+        }, null);
+    });
+
+    // — To‘liq hisobot (superadmin) —
+    $("#btnDownloadAll").on("click", () => {
+        showModal("To‘liq hisobot yuklansinmi?", () => {
+            $.ajax({
+                url: `${API_BASE}/backups/download-payments-history`,
+                method: "GET",  // hech qanday body kerak emas
+                headers: { Authorization: `Bearer ${token}` },
+                xhrFields: { responseType: "blob" },
+                success(blob, status, xhr) {
+                    // server CT-D header’dan nom olsa bo‘ladi, aks holda default
+                    let filename = "full_payments_history.xlsx";
+                    const cd = xhr.getResponseHeader("Content-Disposition") || "";
+                    if (cd.includes("filename=")) {
+                        filename = cd
+                            .split("filename=")[1]
+                            .split(";")[0]
+                            .replace(/['"]/g, "");
+                    }
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url; a.download = filename;
+                    document.body.appendChild(a); a.click(); a.remove();
+                    URL.revokeObjectURL(url);
+                },
+                error() {
+                    showModal("To‘liq hisobotni yuklashda xatolik.", null, null);
+                }
             });
         }, null);
     });
