@@ -68,7 +68,7 @@ $(function () {
                 });
             },
             error() {
-                showModal("Studentlar ro‘yxatini yuklashda xatolik yuz berdi.", null, null);
+                showModal("Studentlar ro'yxatini yuklashda xatolik yuz berdi.", null, null);
             }
         });
     }
@@ -269,7 +269,7 @@ $(function () {
     );
 
     // Form submit
-    // js/payments.js ichida, create payment bo‘limiga o‘zgartirish:
+    // js/payments.js (faqat Form submit qismi)
     $("#paymentForm").on("submit", function (e) {
         e.preventDefault();
         $("#paymentFormModal").addClass("hidden");
@@ -288,74 +288,70 @@ $(function () {
                 headers: { Authorization: `Bearer ${token}` },
                 contentType: "application/json",
                 data: JSON.stringify(payload),
-                xhrFields: { responseType: "blob" },  // fayl yoki xato JSON blobda keladi
-
+                xhrFields: { responseType: "blob" },
                 success(blobData, statusText, xhr) {
-                    let studentFirstName = "";
-                    let studentLastName = "";
-                    $.get(`${API_BASE}/students/${payload.studentId}`, s => {
-                        studentFirstName = s.firstName;
-                        studentLastName = s.lastName;
-                    });
-                    
-                    let d = new Date();
-                    let filename = `chek_${studentFirstName}_${studentLastName}_${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.pdf`;
-
-                    // — Blob’dan URL va virtual <a> yaratib yuklaymiz
-                    const fileURL = URL.createObjectURL(new Blob([blobData], { type: "application/pdf" }));
-                    const link = document.createElement("a");
-                    link.href = fileURL;
-                    link.download = filename;
-                    document.body.appendChild(link);
-                    link.click();
-                    link.remove();
-                    URL.revokeObjectURL(fileURL);
-
-                    loadPayments();
+                    // 1️⃣ Header’dan fayl nomi olishga urinib ko‘ramiz
+                    const disp = xhr.getResponseHeader("Content-Disposition") || "";
+                    if (disp.includes("filename=")) {
+                        // header bor — darhol yuklaymiz
+                        const filename = disp
+                            .split("filename=")[1]
+                            .split(";")[0]
+                            .replace(/['"]/g, "");
+                        downloadBlob(blobData, filename);
+                        loadPayments();
+                    } else {
+                        // header yo‘q — student ma'lumotini olish
+                        $.get(`${API_BASE}/students/${payload.studentId}`, s => {
+                            const fn = s.firstName || "X";
+                            const ln = s.lastName || "Y";
+                            const d = new Date();
+                            const Y = d.getFullYear();
+                            const M = String(d.getMonth() + 1).padStart(2, "0");
+                            const D = String(d.getDate()).padStart(2, "0");
+                            const filename = `check_${fn}_${ln}_${Y}-${M}-${D}.pdf`;
+                            downloadBlob(blobData, filename);
+                            loadPayments();
+                        }).fail(() => {
+                            // agar student ma'lumotini olishda xato bo‘lsa ham yuklaymiz
+                            downloadBlob(blobData, "check.pdf");
+                            loadPayments();
+                        });
+                    }
                 },
-
                 error(xhr) {
-                    // — Javob JSON blob bo‘lsa, uni o‘qiymiz
+                    // oldingi xato-handling...
                     const ct = xhr.getResponseHeader("Content-Type") || "";
                     if (ct.includes("application/json") && xhr.response) {
                         const reader = new FileReader();
                         reader.onload = () => {
-                            try {
-                                const err = JSON.parse(reader.result);
-                                showModal(
-                                    err.Message || "Xatolik yuz berdi",
-                                    () => $("#paymentFormModal").removeClass("hidden"),
-                                    null
-                                );
-                            } catch {
-                                showModal(
-                                    "Xatolik yuz berdi",
-                                    () => $("#paymentFormModal").removeClass("hidden"),
-                                    null
-                                );
-                            }
-                        };
-                        reader.onerror = () => {
-                            showModal(
-                                "Xatolik yuz berdi",
-                                () => $("#paymentFormModal").removeClass("hidden"),
-                                null
-                            );
+                            let msg = "Xatolik yuz berdi";
+                            try { msg = JSON.parse(reader.result).Message || msg; }
+                            catch { }
+                            showModal(msg, () => $("#paymentFormModal").removeClass("hidden"), null);
                         };
                         reader.readAsText(xhr.response);
                     } else {
-                        // — Fallback: oddiy JSON yoki matn
                         const msg = xhr.responseJSON?.Message || "Xatolik yuz berdi";
-                        showModal(
-                            msg,
-                            () => $("#paymentFormModal").removeClass("hidden"),
-                            null
-                        );
+                        showModal(msg, () => $("#paymentFormModal").removeClass("hidden"), null);
                     }
                 }
             });
         }, null);
+
+        // Yordamchi funktsiya: blob + nom => yuklash
+        function downloadBlob(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url; a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        }
     });
+
+
 
 
     // — View Payment
