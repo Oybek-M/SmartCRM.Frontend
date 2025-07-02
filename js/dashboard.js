@@ -156,6 +156,7 @@ $(function () {
 	});
 
 	/* ——— SUPERADMIN: ALL CARDS ——— */
+	/* ——— SUPERADMIN: ALL CARDS ——— */
 	function fetchSuperStats() {
 		$.when(
 			$.get(`${API_BASE}/students`),
@@ -172,6 +173,7 @@ $(function () {
 			$("#teachersCount").text((tR[0].$values || []).length);
 			$("#adminsCount").text((aR[0].$values || []).length);
 
+			// Paid count & percent (unchanged)
 			const paidBody = pR[0];
 			const paidCount = typeof paidBody.count === "number"
 				? paidBody.count
@@ -181,8 +183,14 @@ $(function () {
 			$("#paidCount").text(paidCount);
 			$("#paidPercent").text(totalS ? Math.round(paidCount / totalS * 100) : 0);
 
-			const totalAmt = totR[0]?.totalAmount || 0;
+			// === BU YERDA O‘ZGARTIRILDI: to‘liq response aniqligi ===
+			const totBody = totR[0];
+			// Agar server totalAmount ni son sifatida qaytarsa, o‘sha; aks holda 0
+			const totalAmt = typeof totBody.totalAmount === "number"
+				? totBody.totalAmount
+				: 0;
 			$("#totalCollected").text(totalAmt.toFixed(2) + " UZS");
+			// =================================================================
 
 			$(".stats-grid").show();
 			$("#unpaidSection").addClass("hidden");
@@ -190,6 +198,7 @@ $(function () {
 			showModal("Statistikani olishda xatolik yuz berdi.", null, null);
 		});
 	}
+
 
 	/* ——— ADMIN: ONLY UNPAID LIST ——— */
 	function fetchAdminStats() {
