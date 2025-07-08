@@ -23,12 +23,20 @@
     <!-- Payment Form Modal -->
     <div id="paymentFormModal" class="modal hidden">
       <div class="modal-content">
-        <h3 id="paymentFormTitle">Yangi to‘lov</h3>
+        <h3 id="paymentFormTitle">Yangi to'lov</h3>
         <form id="paymentForm">
-          <label for="pfStudent">O‘quvchi</label>
-          <select id="pfStudent" required>
-            <option value="">– Tanlang –</option>
-          </select>
+          <label for="pfStudent">O'quvchi</label>
+          <!-- <select id="pfStudent" required>
+            <option value="">- Tanlang -</option>
+          </select> -->
+          <label for="pfStudentInput">O'quvchi</label>
+          <input
+            id="pfStudentInput"
+            list="pfStudentList"
+            required
+            placeholder="Ism bo'yicha qidirish…"
+          />
+          <datalist id="pfStudentList"></datalist>
           <label for="pfAmount">Miqdor (UZS)</label>
           <input
             id="pfAmount"
@@ -38,9 +46,9 @@
             max="1000000000"
             title="1 dan 1000000000 gacha"
           />
-          <label for="pfType">To‘lov turi</label>
+          <label for="pfType">To'lov turi</label>
           <select id="pfType" required>
-            <option value="">– Tanlang –</option>
+            <option value="">- Tanlang -</option>
             <option value="1">Naqd</option>
             <option value="2">Click</option>
           </select>

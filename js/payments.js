@@ -45,30 +45,28 @@ $(function () {
 
     // — Load all students for dropdown
     let studentsList = [];
+    let studentMap = {}; // name -> id
     function loadStudentsForDropdown() {
         $.ajax({
             url: `${API_BASE}/students`,
             method: "GET",
             headers: { Authorization: `Bearer ${token}` },
             success(data) {
-                // 1) normalize va flat ro‘yxat oling
                 const flat = normalizeStudents(data.$values);
+                const $dlist = $("#pfStudentList").empty();
+                studentMap = {};
 
-                // 2) {id, text} formatida ro‘yxat tuzing
-                const list = flat.map(s => ({
-                    id: s.id,
-                    text: `${s.firstName} ${s.lastName}`
-                }));
-
-                // 3) dropdownni tozalab, yangi option lar qo‘shing
-                const $sel = $("#pfStudent").empty()
-                    .append('<option value="">– Tanlang –</option>');
-                list.forEach(item => {
-                    $sel.append(`<option value="${item.id}">${item.text}</option>`);
+                flat.forEach(s => {
+                    const name = `${s.firstName} ${s.lastName}`;
+                    studentMap[name] = s.id;
+                    // option value=visible name
+                    $dlist.append(`<option value="${name}">`);
                 });
+                // form inputni tozalaymiz
+                $("#pfStudentInput").val("");
             },
             error() {
-                showModal("Studentlar ro'yxatini yuklashda xatolik yuz berdi.", null, null);
+                showModal("Studentlar ro‘yxatini yuklashda xatolik yuz berdi.", null, null);
             }
         });
     }
@@ -274,12 +272,19 @@ $(function () {
         e.preventDefault();
         $("#paymentFormModal").addClass("hidden");
 
+        const studentName = $("#pfStudentInput").val().trim();
+        const studentId = studentMap[studentName];
+        if (!studentId) {
+            showModal("Iltimos, dropdowndan o'quvchini tanlang.", null, null);
+            return;
+        }
         const payload = {
-            studentId: $("#pfStudent").val(),
+            studentId,
             amountPaid: +$("#pfAmount").val(),
             type: +$("#pfType").val(),
             notes: $("#pfNotes").val()
         };
+
 
         showModal("Yangi to‘lov saqlansinmi?", () => {
             $.ajax({
