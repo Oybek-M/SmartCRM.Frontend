@@ -368,6 +368,10 @@ body.dark-mode .modal-content textarea {
     color: #f3f4f6;
 }
 
+.hidden {
+    display: none !important;
+}
+
 /* 11) Responsive */
 @media (min-width:993px) {
     .sidebar {

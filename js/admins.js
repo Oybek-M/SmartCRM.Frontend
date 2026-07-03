@@ -1,6 +1,6 @@
 // js/admins.js
 $(function () {
-  const API_BASE = "http://109.199.108.248:6001/api";
+  const API_BASE = window.API_BASE || "http://109.199.108.248:6001/api";
   const token = localStorage.getItem("jwtToken");
   if (!token) return window.location.href = "../index.html";
 
@@ -56,6 +56,21 @@ $(function () {
     );
   });
   initSidebar();
+
+  /* ——— ROLE CHECK (Xavfli Amallar faqat SuperAdmin uchun) ——— */
+  $.ajax({
+    url: `${API_BASE}/users/role`,
+    method: "GET",
+    headers: { Authorization: `Bearer ${token}` },
+    success(res) {
+      const role = res?.role || res;
+      const isSuper = String(role).toLowerCase() === "superadministrator";
+      $("#adminToolsCard").toggleClass("hidden", !isSuper);
+    },
+    error() {
+      $("#adminToolsCard").addClass("hidden");
+    }
+  });
 
   /* ——— STATE ——— */
   let admins = [], editId = null;
@@ -187,6 +202,81 @@ $(function () {
         error(xhr) {
           const msg = xhr.responseJSON?.Message || "Xatolik yuz berdi";
           showConfirm(msg, null, null);
+        }
+      });
+    }, null);
+  });
+
+  /* ——— ADMIN TOOLS: Reset Monthly Status ——— */
+  $("#btnResetMonthly").on("click", () => {
+    const msg = "DIQQAT! Bu amal BARCHA \"to'langan\" o'quvchilarni \"to'lanmagan\" holatiga qaytaradi. To'lovlar tarixiga tegmaydi. Bu amalni ORQAGA QAYTARIB BO'LMAYDI. Davom etishni xohlaysizmi?";
+    showConfirm(msg, () => {
+      $.ajax({
+        url: `${API_BASE}/payments/reset-monthly-status`,
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        contentType: "application/json",
+        data: JSON.stringify({}),
+        success(res) {
+          const studentsReset = res.studentsReset ?? res.StudentsReset ?? 0;
+          showConfirm(`Natija: ${studentsReset} ta o'quvchi holati "to'lanmagan"ga qaytarildi.`, null, null);
+        },
+        error(xhr) {
+          const errMsg = xhr.responseJSON?.message || xhr.responseJSON?.Message || "Xatolik yuz berdi";
+          showConfirm(`Xatolik: ${errMsg}`, null, null);
+        }
+      });
+    }, null);
+  });
+
+  /* ——— ADMIN TOOLS: Date Range Validation and Button Toggle ——— */
+  function validateDateRange() {
+    const startDate = $("#deleteStartDate").val();
+    const endDate = $("#deleteEndDate").val();
+    const $error = $("#dateRangeError");
+    const $btn = $("#btnDeleteByDateRange");
+
+    $error.text("");
+
+    if (!startDate || !endDate) {
+      $btn.prop("disabled", true);
+      return;
+    }
+
+    if (startDate > endDate) {
+      $error.text("Boshlanish sanasi tugatish sanasidan keyin bo'lishi mumkin emas");
+      $btn.prop("disabled", true);
+      return;
+    }
+
+    $btn.prop("disabled", false);
+  }
+
+  $("#deleteStartDate").on("change", validateDateRange);
+  $("#deleteEndDate").on("change", validateDateRange);
+
+  /* ——— ADMIN TOOLS: Delete Payments by Date Range ——— */
+  $("#btnDeleteByDateRange").on("click", () => {
+    const startDate = $("#deleteStartDate").val();
+    const endDate = $("#deleteEndDate").val();
+
+    const msg = `Tanlangan sana oralig'idagi (${startDate} dan ${endDate} gacha) barcha to'lov yozuvlari butunlay o'chiriladi. Bu amalni ORQAGA QAYTARIB BO'LMAYDI. Davom etasizmi?`;
+    showConfirm(msg, () => {
+      $.ajax({
+        url: `${API_BASE}/payments/by-date-range?startDate=${startDate}&endDate=${endDate}`,
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+        success(res) {
+          const paymentsDeleted = res.paymentsDeleted ?? res.PaymentsDeleted ?? 0;
+          showConfirm(`Natija: ${paymentsDeleted} ta to'lov yozuvi o'chirildi.`, () => {
+            $("#deleteStartDate").val("");
+            $("#deleteEndDate").val("");
+            validateDateRange();
+          }, null);
+        },
+        error(xhr) {
+          const errMsg = xhr.responseJSON?.message || xhr.responseJSON?.Message || "Xatolik yuz berdi";
+          showConfirm(`Xatolik: ${errMsg}`, null, null);
         }
       });
     }, null);

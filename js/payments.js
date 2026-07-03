@@ -1,6 +1,6 @@
-// js/payments.js
+﻿// js/payments.js
 $(function () {
-    const API_BASE = "http://109.199.108.248:6001/api";
+    const API_BASE = window.API_BASE || "http://109.199.108.248:6001/api";
     const token = localStorage.getItem("jwtToken");
     if (!token) return window.location.href = "../index.html";
 
@@ -20,13 +20,13 @@ $(function () {
 
         raw.forEach(item => {
             if (item.id) {
-                // 2) Top-level studentni qo‘shamiz
+                // 2) Top-level studentni qo'shamiz
                 result.push({
                     ...item,
                     __group: item.group
                 });
 
-                // 3) Agar group ichida nested students bo‘lsa, ularni ham qo‘shamiz
+                // 3) Agar group ichida nested students bo'lsa, ularni ham qo'shamiz
                 const nested = item.group?.students?.$values || [];
                 nested.forEach(n => {
                     const real = n.$ref ? idMap[n.$ref] : n;
@@ -66,7 +66,7 @@ $(function () {
                 $("#pfStudentInput").val("");
             },
             error() {
-                showModal("Studentlar ro‘yxatini yuklashda xatolik yuz berdi.", null, null);
+                showModal("Studentlar ro'yxatini yuklashda xatolik yuz berdi.", null, null);
             }
         });
     }
@@ -143,14 +143,14 @@ $(function () {
 
             console.log(`User role: ${role}, isSuper: ${isSuper}`);
 
-            // Oddiy Admin uchun “Kunlik hisobot”ni ko‘rsat
+            // Oddiy Admin uchun "Kunlik hisobot"ni ko'rsat
             $("#btnDownloadDaily").toggle(isSuper == false);
-            // SuperAdmin uchun “To‘liq hisobot”ni ko‘rsat
+            // SuperAdmin uchun "To'liq hisobot"ni ko'rsat
             $("#btnDownloadAll").toggle(isSuper == true);
 
         },
         error() {
-            // Agar role olishda xato bo‘lsa, admin qismini yashiramiz
+            // Agar role olishda xato bo'lsa, admin qismini yashiramiz
             isSuper = false;
             $("#btnDownloadAll").toggle(isSuper == true);
 
@@ -254,9 +254,9 @@ $(function () {
 
     // — Create Payment
     $("#btnAddPayment").on("click", () => {
-        // Har safar to‘liq, normalize qilingan student ro‘yxatini yuklaymiz
+        // Har safar to'liq, normalize qilingan student ro'yxatini yuklaymiz
         loadStudentsForDropdown();
-        $("#paymentFormTitle").text("Yangi to‘lov");
+        $("#paymentFormTitle").text("Yangi to'lov");
         $("#paymentForm")[0].reset();
         $("#paymentFormModal").removeClass("hidden");
     });
@@ -286,7 +286,7 @@ $(function () {
         };
 
 
-        showModal("Yangi to‘lov saqlansinmi?", () => {
+        showModal("Yangi to'lov saqlansinmi?", () => {
             $.ajax({
                 url: `${API_BASE}/payments`,
                 method: "POST",
@@ -295,7 +295,7 @@ $(function () {
                 data: JSON.stringify(payload),
                 xhrFields: { responseType: "blob" },
                 success(blobData, statusText, xhr) {
-                    // 1️⃣ Header’dan fayl nomi olishga urinib ko‘ramiz
+                    // 1️⃣ Header'dan fayl nomi olishga urinib ko'ramiz
                     const disp = xhr.getResponseHeader("Content-Disposition") || "";
                     if (disp.includes("filename=")) {
                         // header bor — darhol yuklaymiz
@@ -306,7 +306,7 @@ $(function () {
                         downloadBlob(blobData, filename);
                         loadPayments();
                     } else {
-                        // header yo‘q — student ma'lumotini olish
+                        // header yo'q — student ma'lumotini olish
                         $.get(`${API_BASE}/students/${payload.studentId}`, s => {
                             const fn = s.firstName || "X";
                             const ln = s.lastName || "Y";
@@ -318,7 +318,7 @@ $(function () {
                             downloadBlob(blobData, filename);
                             loadPayments();
                         }).fail(() => {
-                            // agar student ma'lumotini olishda xato bo‘lsa ham yuklaymiz
+                            // agar student ma'lumotini olishda xato bo'lsa ham yuklaymiz
                             downloadBlob(blobData, "check.pdf");
                             loadPayments();
                         });
@@ -378,7 +378,7 @@ $(function () {
     // — Delete Payment
     $("#paymentsTable").on("click", ".del-btn", function () {
         const id = $(this).closest("tr").data("id");
-        showModal("To‘lovni o‘chirasizmi?", () => {
+        showModal("To'lovni o'chirasizmi?", () => {
             $.ajax({
                 url: `${API_BASE}/payments/${id}`, method: "DELETE",
                 headers: { Authorization: `Bearer ${token}` },
@@ -414,16 +414,16 @@ $(function () {
         }, null);
     });
 
-    // — To‘liq hisobot (superadmin) —
+    // — To'liq hisobot (superadmin) —
     $("#btnDownloadAll").on("click", () => {
-        showModal("To‘liq hisobot yuklansinmi?", () => {
+        showModal("To'liq hisobot yuklansinmi?", () => {
             $.ajax({
                 url: `${API_BASE}/backups/download-payments-history`,
                 method: "GET",  // hech qanday body kerak emas
                 headers: { Authorization: `Bearer ${token}` },
                 xhrFields: { responseType: "blob" },
                 success(blob, status, xhr) {
-                    // server CT-D header’dan nom olsa bo‘ladi, aks holda default
+                    // server CT-D header'dan nom olsa bo'ladi, aks holda default
                     let filename = "full_payments_history.xlsx";
                     const cd = xhr.getResponseHeader("Content-Disposition") || "";
                     if (cd.includes("filename=")) {
@@ -439,7 +439,7 @@ $(function () {
                     URL.revokeObjectURL(url);
                 },
                 error() {
-                    showModal("To‘liq hisobotni yuklashda xatolik.", null, null);
+                    showModal("To'liq hisobotni yuklashda xatolik.", null, null);
                 }
             });
         }, null);

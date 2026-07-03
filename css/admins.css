@@ -427,6 +427,160 @@ body.dark-mode .password-wrapper input {
     color: #f3f4f6;
 }
 
+.hidden {
+    display: none !important;
+}
+
+/* Admin Tools Card (xavfli amallar) */
+.admin-tools-card {
+    background: #fff;
+    border: 2px solid #fca5a5;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-top: 2rem;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.1);
+}
+
+body.dark-mode .admin-tools-card {
+    background: #1e1e1e;
+    border-color: #7f1d1d;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.admin-tools-card h3 {
+    color: #dc2626;
+    margin: 0 0 .5rem 0;
+    font-size: 1.2rem;
+}
+
+body.dark-mode .admin-tools-card h3 {
+    color: #fca5a5;
+}
+
+.admin-tools-warning {
+    background: #fee2e2;
+    color: #7f1d1d;
+    padding: .75rem;
+    border-radius: 4px;
+    margin: 0 0 1rem 0;
+    font-size: .9rem;
+    font-weight: 500;
+}
+
+body.dark-mode .admin-tools-warning {
+    background: #7f1d1d;
+    color: #fca5a5;
+}
+
+.admin-tool-section {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+body.dark-mode .admin-tool-section {
+    border-color: #333;
+}
+
+.admin-tool-section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.admin-tool-section h4 {
+    margin: 0 0 .5rem 0;
+    font-size: 1rem;
+    color: #333;
+}
+
+body.dark-mode .admin-tool-section h4 {
+    color: #e0e0e0;
+}
+
+.admin-tool-section p {
+    margin: 0 0 1rem 0;
+    color: #666;
+    font-size: .9rem;
+}
+
+body.dark-mode .admin-tool-section p {
+    color: #999;
+}
+
+.date-range-form {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: flex-end;
+}
+
+.date-range-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+}
+
+.date-range-form .form-group label {
+    font-size: .9rem;
+    font-weight: 500;
+    color: #333;
+}
+
+body.dark-mode .date-range-form .form-group label {
+    color: #e0e0e0;
+}
+
+.date-range-form .form-group input[type="date"] {
+    padding: .5rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: .9rem;
+}
+
+body.dark-mode .date-range-form .form-group input[type="date"] {
+    background: #2c2c2c;
+    border-color: #444;
+    color: #e0e0e0;
+}
+
+.btn-danger {
+    background: #ef4444;
+    color: #fff;
+    border: none;
+    padding: .5rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background .2s;
+    font-weight: 500;
+    font-size: .9rem;
+}
+
+.btn-danger:hover:not(:disabled) {
+    background: #dc2626;
+}
+
+.btn-danger:disabled {
+    background: #fca5a5;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+body.dark-mode .btn-danger:disabled {
+    background: #7f1d1d;
+}
+
+.error-message {
+    color: #dc2626;
+    font-size: .85rem;
+    display: inline-block;
+    margin-left: 1rem;
+}
+
+body.dark-mode .error-message {
+    color: #fca5a5;
+}
+
 /* Responsive adjustments */
 @media (min-width: 993px) {
     .sidebar {

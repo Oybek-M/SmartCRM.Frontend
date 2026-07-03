@@ -98,7 +98,7 @@
           password: $("#password").val(),
         };
         $.ajax({
-          url: "http://109.199.108.248:6001/api/auth/login",
+          url: `${window.API_BASE}/auth/login`,
           method: "POST",
           contentType: "application/json",
           data: JSON.stringify(payload),

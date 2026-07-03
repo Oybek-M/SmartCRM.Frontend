@@ -1,6 +1,6 @@
 // js/students.js
 $(function () {
-    const API_BASE = "http://109.199.108.248:6001/api";
+    const API_BASE = window.API_BASE || "http://109.199.108.248:6001/api";
     const token = localStorage.getItem("jwtToken");
     if (!token) return window.location.href = "./index.html";
 

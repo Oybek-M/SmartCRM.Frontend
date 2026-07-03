@@ -1,6 +1,17 @@
 // js/main.js
 $(function () {
-  const API_BASE = 'http://109.199.108.248:6001/api'; // API bazasi URL
+  /**
+   * Sahifa qayerdan ochilganiga qarab API manzilini avtomatik tanlaydi:
+   * localhost/127.0.0.1/file:// (bo'sh hostname) bo'lsa — lokal backend,
+   * aks holda — production server.
+   */
+  function detectApiBase() {
+    const host = window.location.hostname;
+    const isLocal = host === 'localhost' || host === '127.0.0.1' || host === '';
+    return isLocal ? 'https://localhost:7057/api' : 'http://109.199.108.248:6001/api';
+  }
+
+  const API_BASE = detectApiBase(); // API bazasi URL
 
   /**
    * JWT tokenni localStorage'dan olish

@@ -126,6 +126,37 @@
         </thead>
         <tbody></tbody>
       </table>
+
+      <!-- Admin Tools Section -->
+      <div id="adminToolsCard" class="admin-tools-card hidden">
+        <h3>Xavfli Amallar (SuperAdmin)</h3>
+        <p class="admin-tools-warning">Quyidagi amallar tizimda katta o'zgarishlarga olib keladi. Ehtiyot bilan harakat qiling!</p>
+
+        <!-- Reset Monthly Status -->
+        <div class="admin-tool-section">
+          <h4>1. Oylik To'lovlarni Reset Qilish</h4>
+          <p>Barcha "to'langan" o'quvchilarning holatini "to'lanmagan"ga qaytaradi. To'lovlar tarixiga (Payment History) tegmaydi — uni alohida, quyidagi 2-bo'lim orqali o'chirasiz.</p>
+          <button id="btnResetMonthly" class="btn-danger">🔄 Oylik to'lovlarni reset qilish</button>
+        </div>
+
+        <!-- Delete by Date Range -->
+        <div class="admin-tool-section">
+          <h4>2. Sana Oraliqdagi To'lovlar Tarixini O'chirish</h4>
+          <p>Tanlangan sana oralig'ida amalga oshirilgan to'lov yozuvlarini (Payment History) butunlay o'chiradi. O'quvchilarning holatiga tegmaydi.</p>
+          <div class="date-range-form">
+            <div class="form-group">
+              <label for="deleteStartDate">Boshlanish sanasi:</label>
+              <input type="date" id="deleteStartDate" />
+            </div>
+            <div class="form-group">
+              <label for="deleteEndDate">Tugatish sanasi:</label>
+              <input type="date" id="deleteEndDate" />
+            </div>
+            <button id="btnDeleteByDateRange" class="btn-danger" disabled>🗑️ O'chirish</button>
+            <span id="dateRangeError" class="error-message"></span>
+          </div>
+        </div>
+      </div>
     </div>
 
     <script src="../js/lib/jquery.min.js"></script>
